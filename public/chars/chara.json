@@ -95,5 +95,18 @@
         "display": {}
       }
     }
+  },
+  {
+    "universe": "Syl/Nox",
+    "characters": {
+      "nox": {
+        "name": "Nox",
+        "species": "Demon",
+        "pronouns": "he/him",
+        "description": "A supposed \"demon\" roaming the lands of earth, having his way with humans and dragons alike, knowing no limits, moral or physical.<br><br>After making a deal with a certain former prince, to bring them back into royalty, he soon found himself facing his first, and only, true friend.",
+        "display": {
+        }
+      }
+    }
   }
 ]
