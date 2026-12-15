@@ -255,6 +255,14 @@ function CreateImage(item) {
     return container;
 }
 
+// stops rows getting huge when they end up with only a couple of tall-ish items
+// rowRatio is the row's overall width/height, extra is any fixed width like a side panel
+function CapRow(el, rowRatio, extra = 0) {
+    el.classList.add("capped-row");
+    el.style.setProperty("--row-ratio", rowRatio);
+    el.style.setProperty("--row-extra", extra + "px");
+}
+
 // big image with two stacked beside it, sized so nothing crops
 var stackFlip = false;
 
@@ -280,15 +288,23 @@ function StackLayout(lead, stackItems) {
     });
     container.style.setProperty("--lead", GetRatio(lead));
     container.style.setProperty("--stack", stackSum);
+    CapRow(container, GetRatio(lead) + 1 / stackSum);
     return container;
 }
 
 function RowLayout(tag, items) {
-    return D2.Custom(tag, "", () => {
+    var rowRatio = 0;
+    for (var item of items) {
+        rowRatio += GetRatio(item);
+    }
+
+    var row = D2.Custom(tag, "", () => {
         for (var item of items) {
             CreateImage(item);
         }
     });
+    CapRow(row, rowRatio);
+    return row;
 }
 
 
@@ -421,13 +437,13 @@ var layouts = {
         return StackLayout(items[0], [items[1], items[2]]);
     },
     "Spotlight": () => {
-        var items = TakeItems([GetNextItem("", "cover", 2.2, "max")]);
+        var items = TakeItems([GetNextItem("", "cover", [1.3, 2.2], "between")]);
         if (items === null) return null;
         var item = items[0];
 
         var date = new Date(item.Date.replace(" ", "T"));
 
-        return D2.Custom("layout-spotlight", "", () => {
+        var row = D2.Custom("layout-spotlight", "", () => {
             CreateImage(item);
             D2.Div("spotlight-info", () => {
                 D2.Text("p", item.Type, "spotlight-type");
@@ -445,11 +461,10 @@ var layouts = {
                 }
             });
         });
-    },
-    "Single": () => {
-        var items = TakeItems([GetNextItem()]);
-        if (items === null) return null;
-        return RowLayout("layout-bigcoverany", items);
+
+        // info panel is 300px + the gap
+        CapRow(row, GetRatio(item), 320);
+        return row;
     },
     "SingleAny": () => {
         var items = TakeItems([
@@ -513,22 +528,46 @@ var layoutOrder = [
 
 var grid = document.getElementById("portfolio-grid");
 
-function AddLayout(name) {
-    var el = layouts[name]();
-    if (el === null) return false;
-
+function AppendLayout(el, name) {
     if (debugLayouts) {
         el.classList.add("layout-debugged");
         el.appendChild(D2.Text("p", name, "layout-debug"));
     }
 
     grid.appendChild(el);
+}
+
+function AddLayout(name) {
+    var el = layouts[name]();
+    if (el === null) return false;
+
+    AppendLayout(el, name);
     return true;
 }
 
-// whatever didn't fit a layout gets its own row
+// packs whatever didn't fit a layout into justified rows instead of one huge row each
+var leftoverRowRatio = 3;
+
 function AddLeftovers() {
-    while (AddLayout("Single")) {
+    var row = [];
+    var rowRatio = 0;
+    var item = GetNextItem();
+
+    while (item !== null) {
+        row.push(item);
+        rowRatio += GetRatio(item);
+
+        if (rowRatio >= leftoverRowRatio) {
+            AppendLayout(RowLayout("layout-sidebyside", row), "Leftovers");
+            row = [];
+            rowRatio = 0;
+        }
+
+        item = GetNextItem();
+    }
+
+    if (row.length > 0) {
+        AppendLayout(RowLayout("layout-sidebyside", row), "Leftovers");
     }
 }
 

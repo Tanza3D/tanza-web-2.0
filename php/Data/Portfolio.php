@@ -372,11 +372,13 @@ class Portfolio
     }
 
     // webp if it's been made, older items might only have the png
+    // ?v= busts cloudflare since the cover keeps the same name when it's regenerated
     static function CoverUrl($id, $size = "medium")
     {
         $url = "/img/portfolio/" . intval($id) . "/" . $size;
-        if (file_exists(self::Folder($id) . "/" . $size . ".webp")) {
-            return $url . ".webp";
+        $webp = self::Folder($id) . "/" . $size . ".webp";
+        if (file_exists($webp)) {
+            return $url . ".webp?v=" . filemtime($webp);
         }
         return $url . ".png";
     }
@@ -446,7 +448,7 @@ class Portfolio
                 continue;
             }
             if (file_exists(self::MediumPath($id, $name))) {
-                $urls[] = "/img/portfolio/" . intval($id) . "/medium/" . pathinfo(basename($name), PATHINFO_FILENAME) . ".webp";
+                $urls[] = "/img/portfolio/" . intval($id) . "/medium/" . pathinfo(basename($name), PATHINFO_FILENAME) . ".webp?v=" . filemtime(self::MediumPath($id, $name));
                 continue;
             }
             $urls[] = "/img/portfolio/" . intval($id) . "/" . basename($name);
