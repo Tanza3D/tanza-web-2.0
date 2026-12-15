@@ -11,7 +11,7 @@ import {PortfolioPopup} from "../ui/portfolio-popup";
 
 
 // shows which layout each row uses, debug only
-var debugLayouts = true;
+var debugLayouts = false;
 
 var grabbed = [];
 
@@ -482,10 +482,12 @@ var layoutOrder = [
     "BannerStack",
     "AlbumRow",
     "Spotlight",
+    "SideBySideWebsite",
     "SideBySideBanner",
     "BigCover",
     "FeatureStack",
     "SideBySide",
+    "WebsiteFeature",
     "CoverWall",
     "TallPair",
     "SideBySideBanner",
