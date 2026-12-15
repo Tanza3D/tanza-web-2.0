@@ -1,8 +1,16 @@
+<?php
+// bumped by webpack on every build, busts the browser cache for dist files
+$rev = @file_get_contents(__DIR__ . "/frontend/rev.txt");
+if ($rev === false) {
+    $rev = "0";
+}
+$rev = trim($rev);
+?>
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-    <link rel="stylesheet" href="/frontend/dist/index.css?8">
+    <link rel="stylesheet" href="/frontend/dist/index.css?<?= $rev ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -16,7 +24,7 @@
     <title>Tanza</title>
 
 
-    <link rel="stylesheet" href="/frontend/dist/<?= $pagename ?>.css?8">
+    <link rel="stylesheet" href="/frontend/dist/<?= $pagename ?>.css?<?= $rev ?>">
 
 
     <?php
@@ -154,7 +162,7 @@ if (str_starts_with($pagename, "admin_")) {
 </div>
 </body>
 
-<script src="/frontend/dist/<?= $pagename ?>.bundle.js?17" type="module"></script>
+<script src="/frontend/dist/<?= $pagename ?>.bundle.js?<?= $rev ?>" type="module"></script>
 
-<script rel="preload" src="/frontend/dist/index.bundle.js?17" type="module"></script>
+<script rel="preload" src="/frontend/dist/index.bundle.js?<?= $rev ?>" type="module"></script>
 </html>
