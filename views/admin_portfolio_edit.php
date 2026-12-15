@@ -1,48 +1,29 @@
 <?php
-//print_r($vars);
-$info = \Database\Connection::execSelect("SELECT * FROM Portfolio WHERE ID = ?", "i", [$vars])[0];
+use Database\Connection;
+
+$info = \Data\Portfolio::Get($vars);
+if ($info == null) {
+    $adminTitle = "Not found";
+    include __DIR__ . "/partials/admin_header.php";
+    ?>
+    <div class="admin_page">
+        <p class="pe-missing">There's no portfolio item with that id. <a href="/admin/portfolio">Back to the list</a></p>
+    </div>
+    <?php
+    return;
+}
+
+$types = Connection::execSimpleSelect("SELECT DISTINCT Type FROM Portfolio WHERE Type IS NOT NULL AND Type != '' ORDER BY Type") ?? [];
+$order = Connection::execSimpleSelect("SELECT ID, Name FROM Portfolio ORDER BY Date DESC") ?? [];
+
+$adminTitle = 'Edit <strong>' . htmlspecialchars($info['Name']) . '</strong>';
+include __DIR__ . "/partials/admin_header.php";
+
+$jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP;
 ?>
 <script>
-    const info = <?= json_encode($info) ?>
+    const info = <?= json_encode($info, $jsonFlags) ?>;
+    const portfolioTypes = <?= json_encode(array_column($types, "Type"), $jsonFlags) ?>;
+    const portfolioOrder = <?= json_encode($order, $jsonFlags) ?>;
 </script>
-<div class="admin_header">
-    Edit <strong><?= $info['Name'] ?></strong>
-</div>
-<div class="edit">
-    <div class="image-grid" id="image-grid">
-
-    </div>
-    <div class="edit-page">
-        <div class="row">
-            <div>
-                <h3>Title</h3>
-                <input type="text" class="input" id="title"/>
-            </div>
-            <div>
-                <h3>Link</h3>
-                <input type="text" class="input" id="link"/>
-            </div>
-        </div>
-        <div>
-            <h3>Content</h3>
-            <textarea rows="12" class="input" id="content"></textarea>
-        </div>
-        <div class="row">
-            <div>
-                <h3>Type</h3>
-                <input type="text" class="input" id="type"/>
-            </div>
-            <div>
-                <h3>Date</h3>
-                <input type="text" class="input" id="date"/>
-            </div>
-            <div>
-                <h3>Visible</h3>
-                <input type="number" class="input" id="visible"/>
-            </div>
-        </div>
-        <div class="row">
-            <button class="button right" id="submit">Submit</button>
-        </div>
-    </div>
-</div>
+<div class="admin_page" id="portfolio-edit"></div>

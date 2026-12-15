@@ -1,5 +1,7 @@
 import {getMousePosition} from "./mouse";
 import {IconButton} from "./dom";
+import EmblaCarousel from "embla-carousel";
+import {createElement as createLucideElement} from "lucide";
 
 export class D2 {
     static _currentParent = null;
@@ -162,6 +164,24 @@ export class D2 {
         return button;
     }
 
+    static IconoirButton(icon, text = "", type = "") {
+        const button = D2._interactableBase("", type, "button icon-button glyph-button");
+        button.appendChild(D2.BaseIcon("iconoir-" + icon));
+        if (text !== "") {
+            button.appendChild(D2.Text("p", text));
+        }
+        return button;
+    }
+
+    static Checkbox(checked = false, className = "checkbox") {
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.className = className;
+        input.checked = checked;
+        if (D2._currentParent) D2._currentParent.appendChild(input);
+        return input;
+    }
+
     static Input(placeholder = "", type = "text", value = "") {
         const input = document.createElement("input");
         input.className = "input " + type;
@@ -193,6 +213,25 @@ export class D2 {
         el.hitCallback = hitCallback;
         if (D2._currentParent) D2._currentParent.appendChild(el);
         return el;
+    }
+
+    // renders a lucide icon node straight to an svg, e.g. D2.LucideSvg(ChevronLeft)
+    static LucideSvg(iconNode) {
+        const svg = createLucideElement(iconNode);
+        if (D2._currentParent) D2._currentParent.appendChild(svg);
+        return svg;
+    }
+
+    // embla carousel, every element made in children becomes a slide. api is on el.embla
+    static Carousel(className, options, plugins, children) {
+        const root = D2._createElement("div", `carousel ${className}`.trim(), () => {
+            const container = D2.Div("carousel-container", children);
+            for (const slide of container.children) {
+                slide.classList.add("carousel-slide");
+            }
+        });
+        root.embla = EmblaCarousel(root, options, plugins);
+        return root;
     }
 
     static LucideIcon(icon) {

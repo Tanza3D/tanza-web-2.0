@@ -33,6 +33,19 @@ $router->get("/oauth", function () {
     header("Location: /admin/portfolio");
 });
 if ($is_admin) {
+    // multipart posts skip cors preflight, so make sure admin api calls come from this site
+    $router->before("POST", "/admin/api/.*", function () {
+        if (!isset($_SERVER['HTTP_ORIGIN'])) return;
+        $origin = parse_url($_SERVER['HTTP_ORIGIN']);
+        $originHost = ($origin['host'] ?? "") . (isset($origin['port']) ? ":" . $origin['port'] : "");
+        if ($originHost !== $_SERVER['HTTP_HOST']) {
+            header('HTTP/1.1 403 Forbidden');
+            exit;
+        }
+    });
+    $router->get("/admin", function () {
+        header("Location: /admin/portfolio");
+    });
     $router->get("/admin/gallery", function () {
         Page("gallery_admin");
     });
@@ -52,11 +65,28 @@ if ($is_admin) {
         echo json_encode(\Database\Connection::execSimpleSelect("SELECT * FROM Portfolio ORDER BY Date DESC"));
     });
     $router->post("/admin/api/portfolio/upload", function () {
-        // ahem
-        \Data\Portfolio::UploadNew($_FILES, $_POST['id']);
+        \Data\Portfolio::UploadNew($_FILES, $_POST);
     });
     $router->post("/admin/api/portfolio/update/{id}", function ($id) {
-        // ahem
-        \Data\Portfolio::Update($_POST, $id);
+        \Data\Portfolio::SetFields([$id], $_POST);
+    });
+    $router->post("/admin/api/portfolio/set", function () {
+        \Data\Portfolio::SetFields($_POST['ids'] ?? [], $_POST['fields'] ?? []);
+    });
+    $router->post("/admin/api/portfolio/delete", function () {
+        \Data\Portfolio::Delete($_POST['ids'] ?? []);
+    });
+    $router->post("/admin/api/portfolio/{id}/images/add", function ($id) {
+        \Data\Portfolio::AddImages($_FILES, $id);
+    });
+    $router->post("/admin/api/portfolio/{id}/images/set", function ($id) {
+        \Data\Portfolio::SetImages($id, $_POST['images'] ?? null);
+    });
+    $router->post("/admin/api/portfolio/{id}/cover", function ($id) {
+        \Data\Portfolio::RegenerateCover($id);
+    });
+} else {
+    $router->get("/admin(/.*)?", function () {
+        header("Location: /login");
     });
 }

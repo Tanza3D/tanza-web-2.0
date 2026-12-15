@@ -4,6 +4,7 @@ import LazyLoad from "vanilla-lazyload";
 
 const items = posts.items.filter(item => {
     if (!item.Images || item.Images.length === 0) return false;
+    if (!item.Images[0].Media || !item.Images[0].Media.File) return false;
     if (item.Authors.length > 3) return false;
 
     const isArtist = item.Authors.some(a => (a.Type === "Artist" || a.Type == "0") && a.AuthorID === 1);
@@ -38,9 +39,31 @@ var monthNames = [
     "December"
 ];
 
+// empty gif, images stay hidden until loaded anyway
+var emptyImage = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+// -- media helpers --
+function getItemFile(item) {
+    return item.Images[0].Media.File;
+}
+
+// smallest size at least minWidth wide, falls back to the biggest
+function getSizeUrl(file, minWidth) {
+    var sizes = file.Sizes.slice().sort((a, b) => a.Width - b.Width);
+
+    for (var size of sizes) {
+        if (size.Width >= minWidth) {
+            return size.URL;
+        }
+    }
+
+    return sizes[sizes.length - 1].URL;
+}
+
 // -- aspect helpers --
 function getItemRatio(item) {
-    return item.Images[0].Width / item.Images[0].Height;
+    var file = getItemFile(item);
+    return file.Width / file.Height;
 }
 
 // -- row building --
@@ -131,11 +154,9 @@ function createCard(item) {
     } = trackDate(item);
     var date = new Date(item.Date);
 
-    var img0 = item.Images[0];
-    var links = img0.Links;
-    var blur = img0.ImageBlur;
-    var w = img0.Width;
-    var h = img0.Height;
+    var file = getItemFile(item);
+    var w = file.Width;
+    var h = file.Height;
 
     var card = D2.DivLink(`https://anthera.art/post/${item.ID}`, "gallery-card");
     card.setAttribute("data-year", ykey);
@@ -143,12 +164,14 @@ function createCard(item) {
     card.style.setProperty("--ratio", `${w}/${h}`);
 
     var imgWrap = D2.Div("gallery-card-img", () => {
-        D2.LazyImage("gallery-img lazy", links.thumbnail, `data:image/jpeg;base64,${blur}`);
-        D2.LazyImage("gallery-img gallery-img-big lazy", links.small, `data:image/jpeg;base64,${img0.Image}`);
+        D2.LazyImage("gallery-img lazy", getSizeUrl(file, 0), emptyImage);
+        D2.LazyImage("gallery-img gallery-img-big lazy", getSizeUrl(file, 700), emptyImage);
     });
+    if (file.Colours && file.Colours.length > 0) {
+        imgWrap.style.backgroundColor = `#${file.Colours[0]}`;
+    }
     card.appendChild(imgWrap);
 
-    console.log(item);
     var overlay = D2.Div("gallery-card-overlay", () => {
         D2.Text("h2", item.Name, "gallery-card-name");
         D2.Text("p", date.toLocaleString("en", {

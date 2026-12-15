@@ -1,0 +1,15 @@
+.carousel {
+    overflow: hidden;
+    user-select: none;
+}
+
+.carousel-container {
+    display: flex;
+    height: 100%;
+}
+
+.carousel-slide {
+    flex: 0 0 100%;
+    min-width: 0;
+    position: relative;
+}

@@ -95,6 +95,11 @@ function navLink(string $href, string $label): string
 
 ?>
 
+<?php
+if (str_starts_with($pagename, "admin_")) {
+    include __DIR__ . "/views/partials/admin_navbar.php";
+} else {
+?>
 <div class="header-links desktop">
     <div>
         <?= navLink('/', 'Home') ?>
@@ -137,6 +142,9 @@ function navLink(string $href, string $label): string
         <?= navLink('/gallery', 'Artwork') ?>
     </nav>
 </div>
+<?php
+}
+?>
 <div class="page">
     <?= $page ?>
 </div>

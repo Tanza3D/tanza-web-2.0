@@ -1,16 +1,126 @@
-.admin_header {
-    padding: 16px 30px;
-    background: #333;
-    font-size: 28px;
-    font-weight: 200;
-}
-.admin_header strong {
-    font-weight: 800;
-}
 * {
     --hue: 0 !important;
     --sat: 0 !important;
     --accent-1: #ffffff !important;
     --accent-2: #ffffff !important;
     --accent-3: #ffffff !important;
+}
+
+body {
+    --topcol: #141414;
+    --col-base: #181818 !important;
+}
+
+.admin_page, .pa-bulk, .upload-queue {
+    --border-radius: 14px;
+}
+
+.admin_navbar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 64px;
+    padding: 0 30px;
+    background: #1c1c1c;
+}
+
+.admin_navbar a {
+    color: var(--col-text-l2);
+}
+
+.admin_navbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.admin_navbar-logo img {
+    height: 26px;
+}
+
+.admin_navbar-logo span {
+    font-weight: 700;
+    color: #fff;
+    background: #ffffff1a;
+    padding: 3px 10px;
+    border-radius: 90px;
+    font-size: 13px;
+}
+
+.admin_navbar-links {
+    display: flex;
+    gap: 6px;
+}
+
+.admin_navbar-links a, .admin_navbar-site {
+    padding: 8px 16px;
+    border-radius: 90px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.1s ease;
+}
+
+.admin_navbar-links a:hover, .admin_navbar-site:hover {
+    background: #ffffff14;
+}
+
+.admin_navbar-links a.active {
+    background: #fff;
+    color: var(--topcol);
+    font-weight: 600;
+}
+
+.admin_navbar-site {
+    margin-left: auto;
+}
+
+.admin_header {
+    padding: 16px 30px;
+    background: #2b2b2b;
+}
+
+.admin_header-title {
+    font-size: 28px;
+    font-weight: 200;
+}
+
+.admin_header-title strong {
+    font-weight: 800;
+}
+
+.admin_page {
+    padding: 24px 30px 140px;
+}
+
+.button.danger:hover {
+    background: #ff4d4d33;
+    outline: 2px solid #ff4d4d88;
+}
+
+.glyph-button {
+    gap: 6px;
+}
+
+.glyph-button i {
+    font-size: 18px;
+    margin: 0;
+    width: auto;
+    height: auto;
+}
+
+.glyph-button p {
+    white-space: nowrap;
+}
+
+.copied-popup {
+    background: #fff;
+    color: var(--topcol);
+    padding: 4px 10px;
+    border-radius: 90px;
+    font-size: 13px;
+    font-weight: 600;
+    pointer-events: none;
+    transform: translate(10px, -130%);
+    z-index: 60000;
 }

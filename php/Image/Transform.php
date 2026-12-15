@@ -30,6 +30,15 @@ namespace Image {
             return $imageData;
         }
 
+        public static function ImageToWebp($image, $quality) {
+            ob_start();
+            imagewebp($image, null, $quality);
+            $imageData = ob_get_contents();
+            ob_end_clean();
+
+            return $imageData;
+        }
+
         public static function GetResizeBounds($size, $direction, $sourceWidth, $sourceHeight) {
             // Calculate the new dimensions based on the specified direction
             if ($direction === "width") {
@@ -81,6 +90,9 @@ namespace Image {
         public static function ResizeStr($sourceImage, $size, $direction = "height", $quality = -1) {
             return self::ImageToPng(self::Resize($sourceImage, $size, $direction), $quality);
         }
+        public static function ResizeWebpStr($sourceImage, $size, $direction = "height", $quality = -1) {
+            return self::ImageToWebp(self::Resize($sourceImage, $size, $direction), $quality);
+        }
         public static function ResizeCrop($source, $dst_width, $dst_height) {
             $src_width = imagesx($source);
             $src_height = imagesy($source);
@@ -108,6 +120,36 @@ namespace Image {
         }
         public static function ResizeCropStr($sourceImage, $width, $height, $quality = -1) {
             return self::ImageToJpeg(self::ResizeCrop($sourceImage, $width, $height), $quality);
+        }
+
+        // 64 bit "difference hash", images that look alike end up only a few bits apart
+        public static function DifferenceHash($sourceImage) {
+            $small = imagecreatetruecolor(9, 8);
+            imagecopyresampled($small, $sourceImage, 0, 0, 0, 0, 9, 8, imagesx($sourceImage), imagesy($sourceImage));
+
+            $hash = 0;
+            for ($y = 0; $y < 8; $y++) {
+                $previous = self::Brightness($small, 0, $y);
+                for ($x = 1; $x < 9; $x++) {
+                    $current = self::Brightness($small, $x, $y);
+                    $hash = $hash << 1;
+                    if ($previous > $current) {
+                        $hash = $hash | 1;
+                    }
+                    $previous = $current;
+                }
+            }
+
+            imagedestroy($small);
+            return $hash;
+        }
+
+        public static function Brightness($image, $x, $y) {
+            $colour = imagecolorat($image, $x, $y);
+            $r = ($colour >> 16) & 0xFF;
+            $g = ($colour >> 8) & 0xFF;
+            $b = $colour & 0xFF;
+            return $r * 0.299 + $g * 0.587 + $b * 0.114;
         }
     }
 }

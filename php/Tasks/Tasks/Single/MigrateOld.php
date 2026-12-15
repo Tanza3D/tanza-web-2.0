@@ -1,8 +1,9 @@
 <?php
 
-namespace Tasks;
+namespace Tasks\Tasks\Single;
 
 use Database\Connection;
+use Tasks\Task;
 
 class MigrateOld extends Task
 {

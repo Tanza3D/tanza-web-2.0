@@ -48,8 +48,23 @@ $router->get("/", function() {
 $router->get("/portfolio", function() {
     Page("portfolio");
 });
-$router->get("/portfolio/{id}", function($item_id) {
-    Page("portfolio_item", $item_id);
+$router->get("/portfolio/{key}", function($key) {
+    // old links used the id
+    if (ctype_digit($key)) {
+        $item = \Data\Portfolio::Get($key);
+        if ($item != null && $item['Key'] != "") {
+            header("Location: /portfolio/" . rawurlencode($item['Key']), true, 301);
+            return;
+        }
+    }
+
+    $item = \Data\Portfolio::GetByKey($key);
+    if ($item == null) {
+        header('HTTP/1.1 404 Not Found');
+        Page("404");
+        return;
+    }
+    Page("portfolio", $item);
 });
 $router->get("/gallery", function() {
     Page("gallery");

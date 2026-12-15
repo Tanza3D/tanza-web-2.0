@@ -72,9 +72,10 @@ function formatFileSize($bytes) {
     .au-load-btn:hover { background: rgba(255,255,255,0.15); }
 </style>
 
-<div class="admin_header">
-    Auto-Upload Manager
-</div>
+<?php
+$adminTitle = "Auto-Upload Manager";
+include __DIR__ . "/partials/admin_header.php";
+?>
 <div class="admin_page">
     <?php
     if (!is_dir($baseDir)) {

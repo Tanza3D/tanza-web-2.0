@@ -3,6 +3,7 @@ import {Button, Div, LucideIcon, Text} from "../utils/dom";
 export class Overlay {
     overlay = null;
     allowclickoff = true;
+    onremove = () => {};
     constructor(element, hpos = "center", vpos = "center") {
         this.overlay = document.createElement("div");
         this.overlay.classList.add("overlay")
@@ -17,6 +18,7 @@ export class Overlay {
         })
     }
     remove() {
+        this.onremove();
         this.overlay.classList.add("overlay-close");
         setTimeout(() => {
             this.overlay.remove();
