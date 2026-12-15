@@ -214,6 +214,14 @@ position: absolute !important;;
     max-height: 50vh;
     border-radius: 8px;
 }
+.markdown-content iframe {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border: none;
+    border-radius: 8px;
+}
 .markdown-content p {
     font-size: 20px;
     line-height: 1.2;
