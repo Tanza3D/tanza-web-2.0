@@ -3,19 +3,6 @@ if(isset($_GET['item'])) {
     General::Redirect("/portfolio/" . $_GET['item']);
     exit;
 }
-function url_get_contents($Url)
-{
-    if (!function_exists('curl_init')) {
-        die('CURL is not installed!');
-    }
-    $ch = curl_init();
-    curl_setopt($ch, CURLOPT_URL, $Url);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $output = curl_exec($ch);
-    curl_close($ch);
-    return $output;
-}
-
 use Database\Connection;
 
 $items = Connection::execSimpleSelect("SELECT * FROM Portfolio WHERE Visible = 1");
@@ -52,24 +39,7 @@ if (1 == 0) {
 }
 
 
-$extra = \Database\Memcache::get("covers");
-
-if ($extra == null) {
-    $arrContextOptions = array(
-            "ssl" => array(
-                    "verify_peer" => false,
-                    "verify_peer_name" => false,
-            ),
-    );
-
-    $extra = url_get_contents("https://untonemusic.com/api/tanzacovers", false, stream_context_create($arrContextOptions));
-
-    // "Any time the constant 86400 appears in your code, there is a good chance you're doing something that's not quite right."
-    // sincerely go fuck yourself
-    \Database\Memcache::set("covers", $extra, 86400);
-}
-
-$extra = json_decode($extra, true);
+$extra = \Data\Covers::GetVisible();
 foreach ($extra as $e) $items[] = $e;
 
 

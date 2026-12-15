@@ -14,6 +14,7 @@ function adminNavLink(string $href, string $label, string $currentPath): string
     </a>
     <nav class="admin_navbar-links">
         <?= adminNavLink('/admin/portfolio', 'Portfolio', $adminPath) ?>
+        <?= adminNavLink('/admin/covers', 'Covers', $adminPath) ?>
         <?= adminNavLink('/admin/files', 'Auto-upload', $adminPath) ?>
     </nav>
     <a href="/" target="_blank" class="admin_navbar-site">View site <i class="iconoir-open-new-window"></i></a>

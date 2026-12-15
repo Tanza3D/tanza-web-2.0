@@ -61,6 +61,9 @@ if ($is_admin) {
     $router->get("/admin/portfolio/{id}", function ($id) {
         Page("admin_portfolio_edit", $id);
     });
+    $router->get("/admin/covers", function () {
+        Page("admin_covers");
+    });
     $router->post("/admin/api/portfolio", function () {
         echo json_encode(\Database\Connection::execSimpleSelect("SELECT * FROM Portfolio ORDER BY Date DESC"));
     });
@@ -84,6 +87,12 @@ if ($is_admin) {
     });
     $router->post("/admin/api/portfolio/{id}/cover", function ($id) {
         \Data\Portfolio::RegenerateCover($id);
+    });
+    $router->post("/admin/api/covers", function () {
+        echo json_encode(\Data\Covers::GetForAdmin());
+    });
+    $router->post("/admin/api/covers/set", function () {
+        \Data\Covers::SetHidden($_POST['link'] ?? "", ($_POST['hidden'] ?? false) == true);
     });
 } else {
     $router->get("/admin(/.*)?", function () {

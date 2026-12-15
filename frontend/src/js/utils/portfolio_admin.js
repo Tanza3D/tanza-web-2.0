@@ -280,3 +280,15 @@ export async function RunLimited(tasks, limit) {
     await Promise.all(workers);
     return results;
 }
+
+export async function GetCovers() {
+    const covers = await DoRequest("POST", "/admin/api/covers");
+    if (!Array.isArray(covers)) {
+        return [];
+    }
+    return covers;
+}
+
+export async function SetCoverHidden(link, hidden) {
+    return checkResponse(await DoRequest("POST", "/admin/api/covers/set", {link, hidden: hidden ? 1 : 0}));
+}
